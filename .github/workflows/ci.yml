@@ -35,6 +35,11 @@ jobs:
       matrix:
         target: [esp32, esp32s3, esp32c3]
         variante: [serie, mqtt]
+        include:
+          - variante: serie
+            defaults: sdkconfig.defaults
+          - variante: mqtt
+            defaults: sdkconfig.defaults;sdkconfig.ci.mqtt
     steps:
       - uses: actions/checkout@v4
       - name: Compilar con ESP-IDF v5.4
@@ -42,8 +47,8 @@ jobs:
         with:
           esp_idf_version: v5.4
           target: ${{ matrix.target }}
-          command: >-
-            idf.py ${{ matrix.variante == 'mqtt' && '-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.ci.mqtt' || '' }} build
+          # Entre comillas: el ";" separa los archivos de configuración, no órdenes del shell.
+          command: idf.py -DSDKCONFIG_DEFAULTS="${{ matrix.defaults }}" build
       - name: Guardar los binarios
         if: matrix.variante == 'serie'
         uses: actions/upload-artifact@v4
