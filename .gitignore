@@ -1,0 +1,31 @@
+# ESP-IDF
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+
+# Pruebas en el ordenador
+build-tests/
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+
+# Datos registrados con las herramientas
+datos/
+
+# LaTeX (la presentación compilada sí se versiona)
+docs/presentacion/*.aux
+docs/presentacion/*.log
+docs/presentacion/*.nav
+docs/presentacion/*.out
+docs/presentacion/*.snm
+docs/presentacion/*.toc
+docs/presentacion/*.vrb
+
+# Editores
+.vscode/
+.idea/

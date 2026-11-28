@@ -1,0 +1,11 @@
+# CSI del Wi-Fi (imprescindible)
+CONFIG_ESP_WIFI_CSI_ENABLED=y
+
+# Planificador a 1 kHz: el ping al router puede ir a 50–100 paquetes/s con precisión
+CONFIG_FREERTOS_HZ=1000
+
+# Consola a 921600 baudios para poder volcar el CSI crudo a las herramientas
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+
+# Pila de la tarea principal holgada (inicialización de Wi-Fi, NVS y MQTT)
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144

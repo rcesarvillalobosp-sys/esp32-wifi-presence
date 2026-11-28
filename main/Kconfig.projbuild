@@ -1,0 +1,85 @@
+menu "Detección de presencia por Wi-Fi"
+
+    menu "Red Wi-Fi"
+        config PRESENCE_WIFI_SSID
+            string "SSID"
+            default "mi-red"
+        config PRESENCE_WIFI_PASSWORD
+            string "Contraseña"
+            default "mi-clave"
+        config PRESENCE_PING_RATE_HZ
+            int "Paquetes por segundo (ping al router)"
+            range 10 200
+            default 50
+            help
+                Cada respuesta del router trae un CSI. 50 Hz es un buen compromiso entre
+                resolución temporal y carga de la red.
+    endmenu
+
+    menu "Algoritmo"
+        config PRESENCE_CALIBRATION_S
+            int "Duración de la calibración (s)"
+            range 10 300
+            default 30
+        config PRESENCE_MOTION_K_X10
+            int "Sensibilidad de movimiento k (×10)"
+            range 10 200
+            default 40
+            help
+                Umbral = media + k·desviación de la puntuación con la sala vacía. 40 = k de 4,0.
+                Menos k = más sensible y más falsas alarmas.
+        config PRESENCE_PRESENCE_K_X10
+            int "Sensibilidad de presencia k (×10)"
+            range 10 200
+            default 50
+        config PRESENCE_HOLD_S
+            int "Retención de la presencia (s)"
+            range 0 600
+            default 5
+        config PRESENCE_RAW_CSI
+            bool "Volcar las amplitudes del CSI por el puerto serie"
+            default n
+            help
+                Para registrar datos con tools/csi_record.py. Aumenta mucho el tráfico serie.
+    endmenu
+
+    menu "Indicadores y botón"
+        config PRESENCE_LED_GPIO
+            int "GPIO del LED (-1 = sin LED)"
+            range -1 48
+            default 2
+        config PRESENCE_BUTTON_GPIO
+            int "GPIO del botón de recalibración (-1 = sin botón)"
+            range -1 48
+            default 0
+            help
+                Mantener pulsado 3 s: recalibra (con la sala vacía) tras una cuenta atrás de 10 s.
+    endmenu
+
+    menu "MQTT"
+        config PRESENCE_MQTT_ENABLE
+            bool "Publicar por MQTT"
+            default n
+        config PRESENCE_MQTT_URI
+            string "URI del broker"
+            default "mqtt://192.168.1.10:1883"
+            depends on PRESENCE_MQTT_ENABLE
+        config PRESENCE_MQTT_USER
+            string "Usuario (vacío = anónimo)"
+            default ""
+            depends on PRESENCE_MQTT_ENABLE
+        config PRESENCE_MQTT_PASSWORD
+            string "Contraseña"
+            default ""
+            depends on PRESENCE_MQTT_ENABLE
+        config PRESENCE_MQTT_PREFIX
+            string "Prefijo de los temas"
+            default "presencia/sala"
+            depends on PRESENCE_MQTT_ENABLE
+        config PRESENCE_HA_DISCOVERY
+            bool "Descubrimiento automático de Home Assistant"
+            default y
+            depends on PRESENCE_MQTT_ENABLE
+    endmenu
+
+endmenu
