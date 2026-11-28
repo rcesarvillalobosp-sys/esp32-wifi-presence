@@ -85,6 +85,18 @@ debería verse:
 Si salta en vacío, suba *k* o recalibre en mejores condiciones. Si no detecta a una persona
 quieta, baje *k* de presencia o acerque la zona a la línea router–placa.
 
+## Simular el detector sin hardware
+
+`tools/sim/simulacion.c` ejecuta el detector real sobre el modelo de canal sintético de las
+pruebas y `tools/sim/figura.py` dibuja el resultado (la figura del README):
+
+```bash
+cc -O2 -std=c99 -Icomponents/csi_presence/include components/csi_presence/csi_presence.c \
+   tools/sim/simulacion.c -lm -o simulacion
+./simulacion > sim.csv
+python tools/sim/figura.py sim.csv simulacion.png
+```
+
 ## Registrar datos para analizarlos
 
 Con `CONFIG_PRESENCE_RAW_CSI=y`:

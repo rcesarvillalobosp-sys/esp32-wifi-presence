@@ -18,6 +18,14 @@ cuerpo humano altera los caminos por los que viaja la señal, y ese cambio se pu
                      vacío · presencia · movimiento  →  serie · LED · MQTT · Home Assistant
 ```
 
+![Detector sobre un canal sintético](docs/img/simulacion.png)
+
+*El detector real (`csi_presence`) sobre el **modelo de canal sintético** de las pruebas. No son
+medidas de campo. Al caminar, el perfil de amplitudes ondula y la varianza de la turbulencia
+supera su umbral. Con la persona quieta, el perfil queda desplazado y la puntuación de presencia
+se mantiene alta. Al salir, la retención y la media de 3 s devuelven el estado a vacío. Se
+reproduce con `tools/sim/` (ver [docs/INSTALACION.md](docs/INSTALACION.md)).*
+
 ## Qué hace
 
 - **Dos indicadores complementarios:**
@@ -67,6 +75,7 @@ components/csi_presence/   algoritmo (C99 portable) — csi_presence.h documenta
 main/                      firmware ESP-IDF: Wi-Fi + CSI, detección, NVS, LED, botón, MQTT
 tests/                     pruebas del algoritmo en el ordenador (señales sintéticas)
 tools/                     monitor, registro y gráficas (Python)
+tools/sim/                 simulación del detector sobre el canal sintético y su figura
 docs/                      teoría, instalación, arquitectura, protocolo y presentación
 ```
 
