@@ -1,5 +1,5 @@
 /*
- * Calibración guardada en NVS: así no hay que vaciar la habitación en cada arranque.
+ * NVS: calibración (así no hay que vaciar la habitación en cada arranque) y red Wi-Fi.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -42,5 +42,35 @@ void storage_save(const csip_calibration_t *cal)
         ESP_LOGI(TAG, "calibración guardada en NVS");
     else
         ESP_LOGE(TAG, "no se pudo guardar la calibración");
+    nvs_close(h);
+}
+
+/* Credenciales Wi-Fi recibidas por Improv (instalador web). Tienen prioridad sobre menuconfig. */
+bool storage_wifi_load(char *ssid, size_t ssid_cap, char *pass, size_t pass_cap)
+{
+    nvs_handle_t h;
+    if (nvs_open(NS, NVS_READONLY, &h) != ESP_OK) return false;
+    size_t a = ssid_cap, b = pass_cap;
+    bool ok = nvs_get_str(h, "ssid", ssid, &a) == ESP_OK && nvs_get_str(h, "pass", pass, &b) == ESP_OK && ssid[0];
+    nvs_close(h);
+    return ok;
+}
+
+void storage_wifi_save(const char *ssid, const char *pass)
+{
+    nvs_handle_t h;
+    if (nvs_open(NS, NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_str(h, "ssid", ssid) == ESP_OK && nvs_set_str(h, "pass", pass) == ESP_OK && nvs_commit(h) == ESP_OK)
+        ESP_LOGI(TAG, "red Wi-Fi guardada en NVS");
+    nvs_close(h);
+}
+
+void storage_wifi_erase(void)
+{
+    nvs_handle_t h;
+    if (nvs_open(NS, NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_erase_key(h, "ssid");
+    nvs_erase_key(h, "pass");
+    nvs_commit(h);
     nvs_close(h);
 }

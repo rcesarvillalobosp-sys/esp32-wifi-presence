@@ -6,7 +6,10 @@
  *        ──▶ csi_presence (turbulencia, perfil, calibración, histéresis)
  *        ──▶ salidas: serie (JSON), LED, MQTT / Home Assistant
  *
- * Salida serie (115200/921600 baudios según sdkconfig), una línea por segundo:
+ * Consola por USB a 115200 baudios (console.c): Improv Wi-Fi Serial para el instalador web y
+ * órdenes de texto (calibrar, info, olvidar-wifi, reiniciar).
+ *
+ * Salida serie, una línea por segundo:
  *   {"t":12345,"estado":"presencia","mov":1.2e-05,"umbral_mov":5e-05,"pres":0.021,
  *    "umbral_pres":0.015,"rssi":-48,"pps":49.6,"perdidos":0,"cal":1.00}
  * y, si CONFIG_PRESENCE_RAW_CSI, una línea por paquete: CSI,<t_ms>,<rssi>,<a0>,…,<a63>
@@ -68,7 +71,8 @@ static void detector_task(void *arg)
     char json[256];
 
     for (;;) {
-        if (s_recalibrate) {
+        /* Solo se calibra con datos del router: sin red, la petición queda pendiente. */
+        if (s_recalibrate && wifi_csi_connected()) {
             s_recalibrate = false;
             start_calibration_countdown();
         }
@@ -141,6 +145,7 @@ void app_main(void)
     s_queue = xQueueCreate(64, sizeof(csi_packet_t));
     outputs_init();
     wifi_csi_start(s_queue);
+    console_start();
     if (!have_cal) app_request_calibration();
     xTaskCreate(detector_task, "deteccion", 6144, NULL, 5, NULL);
 }

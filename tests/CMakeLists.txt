@@ -10,3 +10,8 @@ add_executable(test_csi_presence test_csi_presence.c)
 target_link_libraries(test_csi_presence PRIVATE csi_presence)
 enable_testing()
 add_test(NAME csi_presence COMMAND test_csi_presence)
+
+add_subdirectory(../components/improv_serial improv_serial)
+add_executable(test_improv test_improv.c)
+target_link_libraries(test_improv PRIVATE improv_serial)
+add_test(NAME improv COMMAND test_improv)

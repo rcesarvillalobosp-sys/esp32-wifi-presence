@@ -1,0 +1,2 @@
+# Variante de CI: consola por el USB-Serial-JTAG nativo (placas ESP32-C3/S3 sin chip USB-serie).
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

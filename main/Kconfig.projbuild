@@ -2,11 +2,15 @@ menu "Detección de presencia por Wi-Fi"
 
     menu "Red Wi-Fi"
         config PRESENCE_WIFI_SSID
-            string "SSID"
-            default "mi-red"
+            string "SSID (vacío = la envía el instalador web)"
+            default ""
+            help
+                Red a la que se conecta. Si se deja vacía, la placa espera a recibirla por el
+                puerto USB con el protocolo Improv (botón "Instalar" de la página web). La red
+                recibida así se guarda en NVS y tiene prioridad sobre esta.
         config PRESENCE_WIFI_PASSWORD
             string "Contraseña"
-            default "mi-clave"
+            default ""
         config PRESENCE_PING_RATE_HZ
             int "Paquetes por segundo (ping al router)"
             range 10 200
@@ -40,17 +44,20 @@ menu "Detección de presencia por Wi-Fi"
             bool "Volcar las amplitudes del CSI por el puerto serie"
             default n
             help
-                Para registrar datos con tools/csi_record.py. Aumenta mucho el tráfico serie.
+                Para registrar datos con tools/csi_record.py. A 50 paquetes/s necesita la consola
+                a 921600 baudios (Component config → ESP System Settings); a 115200 no cabe.
     endmenu
 
     menu "Indicadores y botón"
         config PRESENCE_LED_GPIO
             int "GPIO del LED (-1 = sin LED)"
             range -1 48
-            default 2
+            default 2 if IDF_TARGET_ESP32
+            default -1
         config PRESENCE_BUTTON_GPIO
             int "GPIO del botón de recalibración (-1 = sin botón)"
             range -1 48
+            default 9 if IDF_TARGET_ESP32C3
             default 0
             help
                 Mantener pulsado 3 s: recalibra (con la sala vacía) tras una cuenta atrás de 10 s.

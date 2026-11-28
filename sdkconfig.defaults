@@ -4,8 +4,9 @@ CONFIG_ESP_WIFI_CSI_ENABLED=y
 # Planificador a 1 kHz: el ping al router puede ir a 50–100 paquetes/s con precisión
 CONFIG_FREERTOS_HZ=1000
 
-# Consola a 921600 baudios para poder volcar el CSI crudo a las herramientas
-CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+# Consola a 115200 baudios: la velocidad que usan ESP Web Tools (Improv) y el panel web.
+# Para volcar el CSI crudo (CONFIG_PRESENCE_RAW_CSI) súbala a 921600 en menuconfig.
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
 
 # Pila de la tarea principal holgada (inicialización de Wi-Fi, NVS y MQTT)
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144
