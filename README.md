@@ -38,6 +38,14 @@ reproduce con `tools/sim/` (ver [docs/INSTALACION.md](docs/INSTALACION.md)).*
 - **Herramientas de Python:** monitor en vivo, registro de datos en CSV y gráficas de amplitud por subportadora.
 - **Algoritmo portable y probado:** C99 sin memoria dinámica, con pruebas en el ordenador y CI que compila el firmware para ESP32, ESP32-S3 y ESP32-C3.
 
+## Probarlo sin hardware
+
+En el **[ESP32 Virtual Lab](https://esp32-virtual-lab.rcesarvillalobosp.workers.dev/?ejemplo=presencia)**
+este mismo algoritmo (`csi_presence`, sin cambios) corre en un ESP32 simulado. Se coloca a una
+persona en la planta de la sala, quieta o caminando, y el canal sale de un modelo físico de
+trazado de rayos. Sirve para entender el algoritmo y sus ajustes; la precisión real se mide con
+hardware.
+
 ## Empezar sin instalar nada
 
 Abre **[el instalador web](https://rcesarvillalobosp-sys.github.io/esp32-wifi-presence/)** en Chrome o Edge, conecta la placa por USB y pulsa
