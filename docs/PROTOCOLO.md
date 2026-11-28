@@ -1,8 +1,9 @@
-# Salidas: serie, MQTT y Home Assistant
+# Protocolos: consola USB, MQTT y Home Assistant
 
 ## Serie
 
-921600 baudios (configurable en `sdkconfig.defaults`). Una línea de estado por segundo:
+115200 baudios por el puerto USB de la placa (UART0, o el USB-Serial-JTAG si la consola está
+ahí). Una línea de estado por segundo:
 
 ```json
 {"t":12345,"estado":"presencia","mov":1.2e-05,"umbral_mov":5e-05,"pres":0.021,"umbral_pres":0.015,"rssi":-48,"pps":49.6,"perdidos":0,"cal":1.00,"wifi":true}
@@ -27,7 +28,41 @@ CSI,<t_ms>,<rssi>,<a0>,<a1>,…,<a63>
 ```
 
 `a0`…`a63` son las amplitudes, en el orden del búfer del ESP32: 0…31 y después −32…−1.
-`tools/presence_protocol.py` interpreta los dos formatos.
+`tools/presence_protocol.py` interpreta los dos formatos. A 50 paquetes/s el volcado crudo no
+cabe en 115200 baudios: súbalos a 921600 en menuconfig.
+
+### Órdenes de texto
+
+Por el mismo puerto se pueden escribir órdenes terminadas en salto de línea (las usa el
+[panel web](https://rcesarvillalobosp-sys.github.io/esp32-wifi-presence/) y sirven desde cualquier monitor serie):
+
+| Orden | Qué hace |
+|---|---|
+| `calibrar` | Recalibra tras 10 s de cuenta atrás (sala vacía). Sin conexión al router queda pendiente. |
+| `info` | Responde `{"info":{"firmware","version","chip","ssid","ip","wifi"}}` |
+| `olvidar-wifi` | Borra la red guardada en NVS y reinicia; la placa vuelve a esperar al instalador |
+| `reiniciar` | Reinicia la placa |
+
+### Improv Wi-Fi Serial
+
+El firmware implementa [Improv Wi-Fi Serial](https://www.improv-wifi.com/serial/) en el mismo
+puerto (`components/improv_serial` y `main/console.c`). Es lo que usa ESP Web Tools para pedir la
+red justo después de grabar.
+
+Trama: `"IMPROV"`, versión `1`, tipo, longitud, datos y suma (todos los bytes anteriores módulo
+256). Las tramas de la placa terminan además en `
+`.
+
+| Orden RPC | Respuesta de la placa |
+|---|---|
+| `0x01` enviar Wi-Fi (SSID, contraseña) | error `0x00`, estado `0x03` (conectando); si conecta en 20 s: estado `0x04` y resultado vacío (no hay página web en la placa); si no: error `0x03` y estado `0x02` |
+| `0x02` estado actual | `0x04` y resultado vacío si está conectada; si no, `0x02` |
+| `0x03` información | `esp32-wifi-presence`, versión, chip (`esp32`, `esp32s3`, `esp32c3`), `Presencia Wi-Fi` |
+| `0x04` buscar redes | Un resultado por red (SSID, RSSI, `YES`/`NO` si pide clave) y uno vacío al final |
+| otra | error `0x02` (orden desconocida) |
+
+La red recibida se guarda en NVS y tiene prioridad sobre la de menuconfig. Si la nueva red no
+conecta, la placa vuelve a la anterior.
 
 ## MQTT
 

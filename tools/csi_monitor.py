@@ -24,7 +24,7 @@ COLORES = {"calibrando": "#c9c9c9", "vacio": "#ffffff", "presencia": "#ffe9a8", 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", required=True)
-    ap.add_argument("--baud", type=int, default=921600)
+    ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("--ventana", type=int, default=120, help="segundos visibles")
     args = ap.parse_args()
 

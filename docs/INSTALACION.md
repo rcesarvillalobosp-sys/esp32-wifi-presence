@@ -21,6 +21,23 @@ esos caminos. Recomendaciones:
 - **Entorno:** lejos de ventiladores, cortinas que se muevan y aparatos que vibren, porque también cambian el canal.
 - **Cobertura:** una placa por habitación. Las paredes atenúan y la detección se vuelve poco fiable de una sala a otra.
 
+## Instalar desde el navegador (recomendado)
+
+1. Abra [el instalador web](https://rcesarvillalobosp-sys.github.io/esp32-wifi-presence/) en **Chrome o Edge** de escritorio.
+2. Conecte la placa por USB y pulse **«Instalar en mi ESP32»**. Elija el puerto; el navegador
+   reconoce el chip (ESP32, S3 o C3) y graba el binario correspondiente.
+3. Al terminar, el mismo diálogo pide la **red Wi-Fi de 2,4 GHz** y su contraseña. La placa la
+   prueba durante 20 s; si conecta, la guarda en la flash.
+4. Cierre el diálogo y pulse **«Conectar con la placa»** para ver el panel en vivo.
+
+Si no aparece el puerto, instale el controlador USB de la placa (CP210x o CH340). Para cambiar
+de red, use «Olvidar la red Wi-Fi» en el panel (o escriba `olvidar-wifi` en un monitor serie) y
+vuelva a instalar.
+
+Las placas que solo tienen el USB nativo del chip (por ejemplo, ESP32-C3 «SuperMini») muestran
+la salida pero, con el firmware publicado, no reciben órdenes por ese puerto: para ellas compile
+con `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y` (la CI comprueba esa variante).
+
 ## Compilar y grabar
 
 Requiere [ESP-IDF v5.4](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32/get-started/)
@@ -30,31 +47,35 @@ Requiere [ESP-IDF v5.4](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp3
 git clone https://github.com/rcesarvillalobosp-sys/esp32-wifi-presence.git
 cd esp32-wifi-presence
 idf.py set-target esp32          # o esp32s3 / esp32c3
-idf.py menuconfig                # "Detección de presencia por Wi-Fi" → SSID y contraseña
+idf.py menuconfig                # opcional: "Detección de presencia por Wi-Fi" → SSID y contraseña
 idf.py build flash monitor
 ```
 
-En cada ejecución de la CI hay binarios ya compilados para cada chip (pestaña **Actions** →
-artefactos `firmware-<chip>`). Se pueden grabar con `esptool.py` usando `flasher_args.json`, pero
-el SSID se configura en la compilación, así que lo normal es compilar.
+Si deja el SSID vacío, la placa espera a recibir la red por Improv (el instalador web) y la
+guarda en NVS. Los binarios fusionados de cada versión están en *Releases* y se graban en la
+dirección 0:
+
+```bash
+esptool.py --chip esp32 write_flash 0x0 esp32-wifi-presence-v1.1.0-esp32.bin
+```
 
 ## Configuración (menuconfig)
 
 | Opción | Por defecto | Para qué |
 |---|---|---|
-| SSID / contraseña | — | Red a la que se conecta |
+| SSID / contraseña | vacío | Red a la que se conecta (vacío = la envía el instalador web) |
 | Paquetes por segundo | 50 | Ritmo del ping al router (CSI por segundo) |
 | Duración de la calibración | 30 s | Tiempo con la sala vacía |
 | Sensibilidad de movimiento k ×10 | 40 | Umbral = media + k·σ; menos = más sensible |
 | Sensibilidad de presencia k ×10 | 50 | Ídem para la presencia estática |
 | Retención | 5 s | Tiempo en "presencia" tras la última detección |
 | Volcar CSI crudo | no | Para registrar datos con `tools/csi_record.py` |
-| GPIO del LED / botón | 2 / 0 | −1 para desactivarlos |
+| GPIO del LED / botón | 2 / 0 (C3: −1 / 9) | −1 para desactivarlos |
 | MQTT, URI, usuario, prefijo | desactivado | Publicación y Home Assistant |
 
 ## Primer arranque: calibración
 
-1. Al arrancar sin calibración guardada, la placa espera 10 s (cuenta atrás en la salida serie) y
+1. Al conectarse al router por primera vez (sin calibración guardada), la placa espera 10 s (cuenta atrás en la salida serie) y
    calibra durante 30 s. **La habitación debe estar vacía y quieta.** El LED parpadea rápido.
 2. Al terminar, guarda la calibración en NVS y muestra los umbrales:
 
@@ -63,7 +84,8 @@ el SSID se configura en la compilación, así que lo normal es compilar.
    ```
 
 3. Para recalibrar (si cambia la disposición de los muebles, se mueve el router…), mantenga 3 s
-   el botón BOOT o publique `calibrar` en `<prefijo>/cmd`.
+   el botón BOOT, pulse «Recalibrar» en el panel web, escriba `calibrar` en un monitor serie o
+   publique `calibrar` en `<prefijo>/cmd`.
 
 ## Comprobar que funciona
 

@@ -33,17 +33,27 @@ reproduce con `tools/sim/` (ver [docs/INSTALACION.md](docs/INSTALACION.md)).*
   - **Presencia estática:** cuánto se aparta el perfil de amplitudes (media de 3 s) del de la sala vacía. Detecta a una persona sentada o de pie que apenas se mueve.
 - **Calibración en sala vacía:** umbrales = media + k·σ de cada indicador. Se guarda en la memoria flash y se puede repetir con el botón o por MQTT.
 - **Decisión robusta:** histéresis (2 evaluaciones para activar y 5 para desactivar), retención de la presencia (5 s) y adaptación lenta a la deriva del entorno mientras la sala está vacía.
-- **Salidas:** línea JSON por el puerto serie cada segundo, LED de estado y **MQTT con descubrimiento automático en Home Assistant** (sensores `occupancy` y `motion`).
+- **Instalación desde el navegador:** ESP Web Tools graba el firmware y la red Wi-Fi se envía por Improv Wi-Fi Serial; se guarda en la flash, sin recompilar.
+- **Salidas:** línea JSON por el puerto serie cada segundo (con órdenes de vuelta: `calibrar`, `info`…), LED de estado y **MQTT con descubrimiento automático en Home Assistant** (sensores `occupancy` y `motion`).
 - **Herramientas de Python:** monitor en vivo, registro de datos en CSV y gráficas de amplitud por subportadora.
 - **Algoritmo portable y probado:** C99 sin memoria dinámica, con pruebas en el ordenador y CI que compila el firmware para ESP32, ESP32-S3 y ESP32-C3.
 
-## Empezar
+## Empezar sin instalar nada
+
+Abre **[el instalador web](https://rcesarvillalobosp-sys.github.io/esp32-wifi-presence/)** en Chrome o Edge, conecta la placa por USB y pulsa
+«Instalar en mi ESP32». El navegador graba el firmware adecuado para tu chip y, en el mismo
+diálogo, te pide la red Wi-Fi (protocolo Improv). En esa página tienes también el **panel en
+vivo**: estado, puntuaciones con sus umbrales y botón de recalibrar, leídos por USB.
+
+Los binarios de cada versión están en [Releases](https://github.com/rcesarvillalobosp-sys/esp32-wifi-presence/releases).
+
+## Compilar desde el código
 
 ```bash
 git clone https://github.com/rcesarvillalobosp-sys/esp32-wifi-presence.git
 cd esp32-wifi-presence
 idf.py set-target esp32                 # o esp32s3 / esp32c3
-idf.py menuconfig                       # "Detección de presencia por Wi-Fi": SSID y clave
+idf.py menuconfig                       # opcional: SSID y clave (si no, por el instalador web)
 idf.py build flash monitor
 ```
 
@@ -65,14 +75,16 @@ Guía completa (material, colocación, configuración, pruebas):
 | [docs/TEORIA.md](docs/TEORIA.md) | Qué es el CSI, por qué cambia con una persona, fórmulas de los indicadores, calibración y decisión |
 | [docs/INSTALACION.md](docs/INSTALACION.md) | Material, colocación, compilación, configuración, calibración y comprobación |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Tareas, flujo de datos, módulos, decisiones de diseño y recursos |
-| [docs/PROTOCOLO.md](docs/PROTOCOLO.md) | Formato de la salida serie, temas MQTT y Home Assistant |
+| [docs/PROTOCOLO.md](docs/PROTOCOLO.md) | Salida serie, órdenes de la consola, Improv, temas MQTT y Home Assistant |
 | [docs/Presentacion-Deteccion-WiFi.pdf](docs/Presentacion-Deteccion-WiFi.pdf) | Presentación del proyecto |
 
 ## Estructura
 
 ```
 components/csi_presence/   algoritmo (C99 portable) — csi_presence.h documenta la API
-main/                      firmware ESP-IDF: Wi-Fi + CSI, detección, NVS, LED, botón, MQTT
+components/improv_serial/  protocolo Improv Wi-Fi Serial (C99 portable) — improv.h
+main/                      firmware ESP-IDF: Wi-Fi + CSI, detección, NVS, LED, botón, MQTT, consola
+web/                       instalador (ESP Web Tools) y panel en vivo (Web Serial)
 tests/                     pruebas del algoritmo en el ordenador (señales sintéticas)
 tools/                     monitor, registro y gráficas (Python)
 tools/sim/                 simulación del detector sobre el canal sintético y su figura
@@ -85,6 +97,8 @@ docs/                      teoría, instalación, arquitectura, protocolo y pres
 cmake -S tests -B build-tests && cmake --build build-tests && ctest --test-dir build-tests -V
 python -m pytest tools
 ```
+
+`tests/` incluye también las pruebas del protocolo Improv (tramas, sumas, órdenes mal formadas).
 
 Las pruebas del algoritmo usan un **modelo sintético de canal**:
 - sala vacía con ruido y AGC variable;

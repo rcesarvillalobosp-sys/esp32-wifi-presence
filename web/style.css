@@ -1,0 +1,155 @@
+/*
+ * Banco de medida claro. Cada color significa algo y es el mismo que en la figura del README:
+ * verde azulado = movimiento, ámbar = presencia, rojo = umbral; los fondos de estado son los
+ * mismos que sombrean las gráficas.
+ */
+:root {
+  --papel: #edf1ef;
+  --panel: #f9fbfa;
+  --tinta: #14252c;
+  --tenue: #5b6c72;
+  --rejilla: #d3dcda;
+  --borde: #b9c6c4;
+  --mov: #0e7c86;
+  --pres: #d9822b;
+  --umbral: #c0392b;
+  --f-vacio: #dfe7e6;
+  --f-pres: #ffe3a3;
+  --f-mov: #ffb4a6;
+  --interaccion: #0e5a62;
+  --ancho-normal: 100;
+  font-family: "Archivo", system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--papel);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2 { margin: 0; font-weight: 700; }
+b { font-weight: 650; }
+
+/* ───────── Cabecera ───────── */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: 1.1rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--borde);
+}
+.marca { display: flex; align-items: center; gap: .9rem; }
+.marca-ico { width: 46px; height: 28px; fill: none; stroke-width: 2.2; }
+.marca-ico path:first-child { stroke: var(--mov); }
+.marca-ico path:last-child { stroke: var(--pres); }
+.marca h1 { font-size: 1.35rem; font-stretch: 112%; letter-spacing: -.01em; }
+.marca p { margin: 0; color: var(--tenue); font-size: .92rem; }
+.repo { color: var(--interaccion); font-weight: 600; text-underline-offset: 3px; }
+
+/* ───────── Disposición ───────── */
+.banco {
+  display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 3vw, 2.5rem);
+  max-width: 1440px; margin: 0 auto;
+}
+/* En pantallas estrechas, primero el procedimiento: lo primero es instalar. */
+@media (max-width: 960px) { .banco { grid-template-columns: 1fr; } .procedimiento { order: -1; } }
+
+/* ───────── El estado: la pieza que se ve desde lejos ───────── */
+.estado {
+  position: relative; padding: 1.4rem 1.6rem 1.2rem;
+  border: 1px solid var(--borde); border-radius: 6px;
+  background: var(--panel);
+  transition: background-color .35s ease;
+}
+.estado-palabra {
+  display: block; font-size: clamp(3rem, 9vw, 7.2rem); line-height: .95;
+  font-weight: 900; font-stretch: 125%; letter-spacing: -.035em; text-transform: lowercase;
+}
+.estado-detalle { display: block; margin-top: .6rem; color: var(--tenue); max-width: 60ch; }
+.estado[data-estado="desconectado"] { background: transparent; border-style: dashed; }
+.estado[data-estado="desconectado"] .estado-palabra { color: #9fb0b2; }
+.estado[data-estado="vacio"] { background: var(--f-vacio); }
+.estado[data-estado="presencia"] { background: var(--f-pres); }
+.estado[data-estado="movimiento"] { background: var(--f-mov); }
+.estado[data-estado="calibrando"] {
+  background: repeating-linear-gradient(135deg, #e4e9e8 0 10px, #eef2f1 10px 20px);
+}
+.estado[data-estado="sin-datos"] .estado-palabra { color: var(--tenue); }
+.progreso { margin-top: .9rem; height: 6px; background: #c9d3d1; border-radius: 3px; overflow: hidden; max-width: 28rem; }
+.progreso-barra { height: 100%; width: 0; background: var(--tinta); transition: width .5s linear; }
+
+/* ───────── Lecturas ───────── */
+.lecturas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 1rem 0 1.4rem; border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); }
+.lectura { padding: .7rem .9rem; display: grid; }
+.lectura + .lectura { border-left: 1px solid var(--rejilla); }
+.lectura-nombre { font-size: .82rem; color: var(--tenue); }
+.lectura-valor { font-size: 1.9rem; font-weight: 600; font-stretch: 88%; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.lectura-texto { font-size: 1.15rem; padding-top: .35rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lectura-unidad { font-size: .8rem; color: var(--tenue); }
+@media (max-width: 640px) {
+  .lecturas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lectura:nth-child(3) { border-left: 0; }
+  .lectura:nth-child(n+3) { border-top: 1px solid var(--rejilla); }
+}
+
+/* ───────── Trazas ───────── */
+.traza { margin: 0 0 .9rem; }
+.traza figcaption { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; font-weight: 650; margin-bottom: .3rem; }
+.traza small { font-weight: 400; color: var(--tenue); font-size: .85rem; }
+.traza canvas { display: block; width: 100%; height: 150px; background: var(--panel); border: 1px solid var(--borde); border-radius: 4px; }
+.muestra { width: 22px; height: 3px; border-radius: 2px; align-self: center; }
+.muestra-mov { background: var(--mov); }
+.muestra-pres { background: var(--pres); }
+.leyenda { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .85rem; color: var(--tenue); align-items: center; }
+.leyenda i { display: inline-block; width: 18px; height: 10px; margin-right: .4rem; vertical-align: -1px; border-radius: 2px; }
+.leyenda .umbral { height: 0; border-top: 2px dashed var(--umbral); border-radius: 0; vertical-align: 3px; }
+.leyenda .f-presencia { background: var(--f-pres); }
+.leyenda .f-movimiento { background: var(--f-mov); }
+.leyenda-t { margin-left: auto; }
+
+/* ───────── Procedimiento ───────── */
+.pasos { list-style: none; margin: 0; padding: 0; counter-reset: paso; }
+.paso { counter-increment: paso; position: relative; padding: 0 0 1.25rem 2.6rem; }
+.paso::before {
+  content: counter(paso); position: absolute; left: 0; top: -.1rem;
+  width: 1.8rem; height: 1.8rem; display: grid; place-items: center;
+  border: 1.5px solid var(--tinta); border-radius: 50%; font-weight: 700; font-size: .95rem;
+}
+.paso:not(:last-child)::after { content: ""; position: absolute; left: .87rem; top: 1.9rem; bottom: .3rem; border-left: 1.5px solid var(--borde); }
+.paso h2 { font-size: 1.08rem; margin-bottom: .2rem; }
+.paso p { margin: 0 0 .6rem; color: #2c3d43; }
+.nota { font-size: .86rem; color: var(--tenue); }
+.aviso { padding: .7rem .9rem; border-left: 3px solid var(--umbral); background: #fbe9e6; font-size: .92rem; }
+
+.conexion { border-top: 1px solid var(--borde); padding-top: 1.1rem; margin-top: .3rem; }
+.conexion h2 { font-size: 1.08rem; }
+.conexion > p { color: var(--tenue); font-size: .92rem; margin: .25rem 0 .8rem; }
+.botones { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.boton {
+  font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer;
+  padding: .6rem 1rem; border-radius: 4px; border: 1.5px solid var(--interaccion);
+  background: transparent; color: var(--interaccion);
+}
+.boton:hover:not(:disabled) { background: #dbe9e8; }
+.boton:disabled { opacity: .4; cursor: not-allowed; }
+.boton-principal { background: var(--interaccion); color: #fff; }
+.boton-principal:hover:not(:disabled) { background: #0a464d; }
+.boton-peligro { border-color: var(--umbral); color: var(--umbral); }
+.boton-peligro:hover:not(:disabled) { background: #fbe9e6; }
+.boton:focus-visible, .repo:focus-visible, summary:focus-visible { outline: 3px solid var(--pres); outline-offset: 2px; }
+esp-web-install-button { display: block; margin: .2rem 0 .5rem; }
+
+.registro { margin-top: 1.2rem; }
+.registro summary { cursor: pointer; font-weight: 600; color: var(--interaccion); }
+.registro pre {
+  margin: .5rem 0 0; max-height: 16rem; overflow: auto; padding: .7rem;
+  background: #1d2c32; color: #d6e2e0; border-radius: 4px; font-size: .78rem; line-height: 1.45;
+  white-space: pre-wrap; word-break: break-all;
+}
+
+.pie { border-top: 1px solid var(--borde); padding: 1rem clamp(1rem, 3vw, 2.5rem) 2rem; color: var(--tenue); font-size: .85rem; max-width: 1440px; margin: 0 auto; }
+.pie p { margin: .2rem 0; max-width: 90ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  .estado, .progreso-barra { transition: none; }
+}

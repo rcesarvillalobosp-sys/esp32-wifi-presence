@@ -24,7 +24,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("salida")
     ap.add_argument("--port", required=True)
-    ap.add_argument("--baud", type=int, default=921600)
+    ap.add_argument("--baud", type=int, default=921600, help="el volcado crudo necesita la consola a 921600 (menuconfig)")
     ap.add_argument("--segundos", type=float, default=60)
     ap.add_argument("--etiqueta", default="", help="qué ocurre en la sala: vacio, quieto, caminando…")
     args = ap.parse_args()

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presencia por Wi-Fi · instalador y panel</title>
+  <meta name="description" content="Graba el detector de presencia por Wi-Fi (CSI) en tu ESP32 desde el navegador y mira en vivo lo que mide.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="marca">
+      <svg class="marca-ico" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 20 C 10 20, 10 4, 20 4 S 30 20, 38 20" /><path d="M2 20 C 12 20, 12 11, 20 11 S 28 20, 38 20" /></svg>
+      <div>
+        <h1>Presencia por Wi-Fi</h1>
+        <p>Un ESP32 que nota a las personas por cómo cambian las ondas del router</p>
+      </div>
+    </div>
+    <a class="repo" href="https://github.com/rcesarvillalobosp-sys/esp32-wifi-presence">Código y documentación en GitHub</a>
+  </header>
+
+  <main class="banco">
+    <!-- El instrumento: estado, puntuaciones y lecturas de la placa conectada -->
+    <section class="instrumento" aria-label="Panel en vivo">
+      <div class="estado" id="estado" data-estado="desconectado">
+        <span class="estado-palabra" id="estado-palabra">sin placa</span>
+        <span class="estado-detalle" id="estado-detalle">Conecta la placa por USB para ver lo que mide.</span>
+        <div class="progreso" id="progreso" hidden><div class="progreso-barra" id="progreso-barra"></div></div>
+      </div>
+
+      <div class="lecturas">
+        <div class="lectura"><span class="lectura-nombre">Señal del router</span><span class="lectura-valor" id="v-rssi">—</span><span class="lectura-unidad">dBm</span></div>
+        <div class="lectura"><span class="lectura-nombre">Paquetes con CSI</span><span class="lectura-valor" id="v-pps">—</span><span class="lectura-unidad">por segundo</span></div>
+        <div class="lectura"><span class="lectura-nombre">Perdidos</span><span class="lectura-valor" id="v-perdidos">—</span><span class="lectura-unidad">en la cola</span></div>
+        <div class="lectura"><span class="lectura-nombre">Red</span><span class="lectura-valor lectura-texto" id="v-red">—</span><span class="lectura-unidad" id="v-ip">&nbsp;</span></div>
+      </div>
+
+      <figure class="traza">
+        <figcaption><span class="muestra muestra-mov"></span>Movimiento <small>varianza de la turbulencia del canal, escala logarítmica</small></figcaption>
+        <canvas id="c-mov" height="150"></canvas>
+      </figure>
+      <figure class="traza">
+        <figcaption><span class="muestra muestra-pres"></span>Presencia <small>cuánto se aparta el perfil del de la sala vacía, %</small></figcaption>
+        <canvas id="c-pres" height="150"></canvas>
+      </figure>
+      <div class="leyenda">
+        <span><i class="umbral"></i>umbral calibrado</span>
+        <span><i class="f-presencia"></i>presencia</span>
+        <span><i class="f-movimiento"></i>movimiento</span>
+        <span class="leyenda-t">últimos 3 minutos</span>
+      </div>
+    </section>
+
+    <!-- El procedimiento -->
+    <aside class="procedimiento">
+      <ol class="pasos">
+        <li class="paso">
+          <h2>Graba el firmware</h2>
+          <p>Conecta un ESP32, ESP32-S3 o ESP32-C3 por USB y pulsa el botón. Elige el puerto de la placa; el navegador detecta el chip y graba la versión correcta.</p>
+          <esp-web-install-button manifest="manifest.json" id="instalar">
+            <button slot="activate" class="boton boton-principal">Instalar en mi ESP32</button>
+            <div slot="unsupported" class="aviso">Este navegador no puede hablar con el USB. Abre esta página en <b>Chrome</b> o <b>Edge</b> en un ordenador.</div>
+            <div slot="not-allowed" class="aviso">Hace falta abrir la página por <b>https://</b> para usar el USB.</div>
+          </esp-web-install-button>
+          <p class="nota">Si no aparece ningún puerto, instala el controlador USB de la placa (CP210x o CH340) y vuelve a probar. Algunas placas piden mantener pulsado <b>BOOT</b> al empezar.</p>
+        </li>
+        <li class="paso">
+          <h2>Dale tu red Wi-Fi</h2>
+          <p>Al terminar, el mismo diálogo pregunta la red y la contraseña. La placa la guarda y se conecta sola en cada arranque. Debe ser una red de 2,4 GHz.</p>
+        </li>
+        <li class="paso">
+          <h2>Colócala</h2>
+          <p>Entre 3 y 8 m del router, a la altura del pecho, con la zona a vigilar en medio. Lejos de ventiladores y cortinas que se muevan.</p>
+        </li>
+        <li class="paso">
+          <h2>Calibra con la sala vacía</h2>
+          <p>La primera vez, al conectarse al router, la placa espera 10 s y mide 30 s la habitación vacía. Sal de la sala durante ese tiempo. Para repetirlo, usa «Recalibrar».</p>
+        </li>
+      </ol>
+
+      <div class="conexion">
+        <h2>Panel en vivo</h2>
+        <p id="conexion-texto">Cierra antes el diálogo de instalación: el puerto USB solo lo puede usar una pestaña a la vez.</p>
+        <div class="botones">
+          <button class="boton boton-principal" id="b-conectar">Conectar con la placa</button>
+          <button class="boton" id="b-calibrar" disabled>Recalibrar</button>
+          <button class="boton" id="b-reiniciar" disabled>Reiniciar placa</button>
+          <button class="boton boton-peligro" id="b-olvidar" disabled>Olvidar la red Wi-Fi</button>
+        </div>
+        <p class="nota" id="placa-info"></p>
+      </div>
+
+      <details class="registro">
+        <summary>Mensajes de la placa</summary>
+        <pre id="registro" aria-live="off"></pre>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="pie">
+    <p>Funciona en Chrome y Edge de escritorio (Web Serial). Todo ocurre entre tu navegador y la placa: esta página no envía tus datos ni tu contraseña a ningún servidor.</p>
+    <p>Detecta presencia y movimiento; no cuenta personas ni sustituye a un sistema de seguridad. Los umbrales se ajustan a cada habitación con la calibración.</p>
+    <p>MIT © 2026 Ricardo Villalobos Perez</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
