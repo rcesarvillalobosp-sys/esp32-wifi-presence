@@ -1,0 +1,7 @@
+// Copia del instalador web en Cloudflare (gratis), además de GitHub Pages.
+// site/ = web/ + firmware/<chip>.bin (binarios fusionados de la CI). `npx wrangler deploy`.
+{
+  "name": "presencia-wifi",
+  "compatibility_date": "2026-11-27",
+  "assets": { "directory": "./site" }
+}
